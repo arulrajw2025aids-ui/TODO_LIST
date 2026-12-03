@@ -1,0 +1,119 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.main,.addtsk,.tskmgr,.edittsk,.search{
+  display: flex;
+  font-size: 20px;
+  font-weight: bold;
+  border: 1px solid #ccc;
+  width: 80%;
+  color: white;
+  padding: 8px;
+  text-decoration: none;
+  background-color: blue;
+  border-radius: 40px;
+  justify-content: center;
+  align-items: center;
+}
+
+.main:hover,.addtsk:hover,.tskmgr:hover,.edittsk:hover,.search:hover{
+  background-color: white;
+  color: black;
+}
+
+.addstu{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 40px;
+}
+
+input,select,button{
+  justify-content: center;
+  align-items: center;
+  width: 400px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #ccc;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+
+button
+{
+  width: 130px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #ccc;
+  font-size: 15px;
+  font-weight: bold;
+  background-color: lightcoral;
+
+}
+
+
+
+.table-container {
+    width: 80%;
+    margin: auto;
+    background: lightcyan;
+    border-radius: 20px;
+}
+
+.task-table {
+    width: 100%;
+    border-collapse:collapse;
+}
+
+.task-table th {
+    background: #2563eb;
+    color: white;
+    border-top: 2px solid black;
+    border-bottom: 2px solid black;
+    padding: 18px;
+}
+
+.task-table td {
+    padding: 18px;
+    border-bottom: 2px solid black;
+}
+
+.nav{
+  justify-content: center;
+  align-items: center;
+  width: 80%;
+  gap: 5px; 
+  display: flex;
+  padding-left: 150px;
+}
+
+.App {
+  text-align: center;
+  margin: 0;
+  border: 0;
+}
+
+
+.abc{
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  justify-content: center;
+  align-items: center;
+  padding-top: 50px;
+  padding-bottom: 80px;
+}
+
