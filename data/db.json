@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "2",
+      "title": "Practice JavaScript",
+      "description": "Practice arrays, objects and functions",
+      "priority": "Medium",
+      "status": "Completed",
+      "dueDate": "2026-12-02"
+    },
+    {
+      "id": "3",
+      "title": "Build Todo ",
+      "description": "Create a Todo List using React",
+      "priority": "High",
+      "status": "Pending",
+      "dueDate": "2026-12-03"
+    },
+    {
+      "id": "4",
+      "title": "Prepare for Exam",
+      "description": "Study DBMS and Java concepts",
+      "priority": "High",
+      "status": "Pending",
+      "dueDate": "2026-12-04"
+    },
+    {
+      "id": "5",
+      "title": "Practice LeetCode",
+      "description": "Solve 3 coding problems",
+      "priority": "Low",
+      "status": "Completed",
+      "dueDate": "2026-12-05"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
