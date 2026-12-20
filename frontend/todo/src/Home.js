@@ -1,6 +1,4 @@
-
 import React from 'react';
-
 const Home = ({ Tasks }) => {
   return (
     <div className="home-container">

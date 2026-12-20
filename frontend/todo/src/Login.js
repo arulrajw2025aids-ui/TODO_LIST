@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:3500").replace(/\/$/, "");
 
 function Login()
 {
@@ -17,7 +18,7 @@ function Login()
         try
         {
             const response = await axios.post(
-                "http://localhost:3500/login",
+                `${API_URL}/login`,
                 {
                     email,
                     password
@@ -28,9 +29,7 @@ function Login()
 
             setEmail("");
             setPassword("");
-
-            // Navigate to Main.js
-            navigate("/main"); 
+            navigate("/main/Home"); 
         }
         catch (err)
         {
@@ -42,11 +41,11 @@ function Login()
     };
 
     return (
-        <div className="auth-container">
+          <div className="auth-container">
 
             <form onSubmit={handleLogin} className="abc">
 
-                <h2>Student Login</h2>
+                <h2>Login</h2>
 
                 <input
                     type="email"
@@ -75,6 +74,7 @@ function Login()
             </form>
 
         </div>
+        
     );
 }
 

@@ -41,7 +41,6 @@ const EditTask = ({ Tasks = [], updatedTask, deleteTask }) => {
 
     function handleCancel() {
         setEditId(null);
-
     }
 
     return (

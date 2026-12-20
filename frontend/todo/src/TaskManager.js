@@ -1,8 +1,5 @@
-
 import React from 'react';
-
 const TaskManager = ({ Tasks , updateTaskStatus }) => {
-
   return (
     <div className="home-container">
       <h2>Task Manager</h2>
@@ -34,12 +31,9 @@ const TaskManager = ({ Tasks , updateTaskStatus }) => {
               </tr>
             ))}
           </tbody>
-
         </table>
       </div>
-
     </div>
   );
 };
-
 export default TaskManager;

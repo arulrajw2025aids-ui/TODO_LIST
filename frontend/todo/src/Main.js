@@ -6,11 +6,13 @@ import AddTask from './AddTask';
 import TaskManager from './TaskManager';
 import Search from './Search';
 
+const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:3500').replace(/\/$/, '');
+
 function Main() {
   const [Tasks,setTasks] = useState([])
   useEffect(()=>{
     const fetches = async() =>{
-       const response = await fetch("http://localhost:3500/tasks")
+       const response = await fetch(`${API_URL}/tasks`)
        const res = await response.json();
        setTasks(res);}
     fetches();
@@ -20,7 +22,7 @@ function Main() {
     {
         try
         {
-            const response = await fetch("http://localhost:3500/newtsk",
+            const response = await fetch(`${API_URL}/newtsk`,
                 {method:"POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(tsk)}
@@ -38,7 +40,7 @@ function Main() {
     {
         try
         {
-            const response = await fetch(`http://localhost:3500/updatetask/${Tasks._id}`,
+            const response = await fetch(`${API_URL}/updatetask/${Tasks._id}`,
                 {method: "PUT",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(Tasks)}
@@ -59,7 +61,7 @@ window.location.reload();
    
 const updateTaskStatus = async (_id, status) => {
     try {
-        const response = await fetch(`http://localhost:3500/updatetask/${_id}`,
+        const response = await fetch(`${API_URL}/updatetask/${_id}`,
             {
             method: "PATCH",
             headers: {"Content-Type": "application/json"},
@@ -83,7 +85,7 @@ const updateTaskStatus = async (_id, status) => {
     const deleteTask = async (_id) => {
     try {
         const response = await fetch(
-            `http://localhost:3500/deletetask/${_id}`,
+            `${API_URL}/deletetask/${_id}`,
             {
                 method: "DELETE"
             }
@@ -112,14 +114,14 @@ const updateTaskStatus = async (_id, status) => {
     <div className="App">
           <h1>TODO LIST</h1>
           <div className='nav'>
-            <Link to="/" className='main'>Home</Link>
+          <Link to="/main/Home" className='main'>Home</Link>
           <Link to="/main/AddTask" className='addtsk'>Add Task</Link>
           <Link to="/main/TaskManager" className='tskmgr'>Task Manager</Link>
           <Link to="/main/EditTask" className='edittsk'>Edit Task</Link>
           <Link to="/main/Search" className='search'>Search</Link>
           </div>
           <Routes> 
-            <Route path="/" element={<Home Tasks={Tasks}/>}/>
+            <Route path="/Home" element={<Home Tasks={Tasks}/>}/>
             <Route path="/AddTask" element={<AddTask addtask={addtask}/>}/>
             <Route path="/TaskManager" element={<TaskManager Tasks={Tasks} updateTaskStatus={updateTaskStatus}/>}/>
             <Route path="/EditTask" element={<EditTask Tasks={Tasks} updatedTask={updatetask} deleteTask={deleteTask}/>}/>

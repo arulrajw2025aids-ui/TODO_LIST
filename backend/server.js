@@ -1,19 +1,25 @@
 const express = require("express");
 const mongoose = require("mongoose");
-require("dotenv").config();
 const cors = require("cors");
+const bcrypt = require("bcryptjs");
+require("dotenv").config();
 const Task = require("./Models/Task");
 const User = require("./Models/User");
-const bcrypt = require("bcryptjs");
-const app = express()
-app.use(cors());
+const { redisClient, connectRedis } = require("./config/redis");
+const app = express();
+app.use(cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:3000"
+}));
 app.use(express.json());
-mongoose.connect(process.env.MONGO_URI).then(() =>console.log("Database connection ")).catch((err)=>console.log("Database error",err));
-
+const clearTaskCache = async () => {
+    if (redisClient.isReady) {
+        await redisClient.del("tasks");
+        console.log("Redis Cache Cleared");
+    }
+};
 app.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
-
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
@@ -21,7 +27,6 @@ app.post("/register", async (req, res) => {
                 message: "Email Already Registered"
             });
         }
-
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = new User({
@@ -52,33 +57,23 @@ app.post("/login", async (req, res) =>
     try
     {
         const { email, password } = req.body;
-
-        // Step 1: Find user using email
         const existingUser = await User.findOne({ email });
-
-        // Step 2: Check whether user exists
         if (!existingUser)
         {
             return res.status(401).json({
                 message: "Invalid Email or Password"
             });
         }
-
-        // Step 3: Compare entered password with hashed password
         const isMatch = await bcrypt.compare(
             password,
             existingUser.password
         );
-
-        // Step 4: Check password result
         if (!isMatch)
         {
             return res.status(401).json({
                 message: "Invalid Email or Password"
             });
         }
-
-        // Step 5: Login successful
         res.status(200).json({
             message: "Login Successful",
             name: existingUser.name
@@ -87,24 +82,53 @@ app.post("/login", async (req, res) =>
     catch (err)
     {
         console.log("Login Error:", err);
-
         res.status(500).json({
             message: "Login Failed"
         });
     }
 });
 
+app.get("/tasks", async (req, res) => {
+    try {
 
-app.get("/tasks", async (req,res)=>{
-    try{
-      const tsk = await Task.find();
-       res.json(tsk)
-    }
+        // Check Redis connection
+        if (redisClient.isReady) {
 
-    catch(err){
-      res.status(500).json({message:err.message})
+            const cachedTasks = await redisClient.get("tasks");
+
+            if (cachedTasks) {
+                console.log("Redis Cache HIT");
+
+                return res.status(200).json(
+                    JSON.parse(cachedTasks)
+                );
+            }
+        }
+
+        console.log("Redis Cache MISS");
+
+        // Fetch from MongoDB
+        const tasks = await Task.find();
+
+        // Save in Redis for 60 seconds
+        if (redisClient.isReady) {
+            await redisClient.setEx(
+                "tasks",
+                60,
+                JSON.stringify(tasks)
+            );
+        }
+
+        res.status(200).json(tasks);
+
+    } catch (err) {
+        console.error("GET Tasks Error:", err);
+
+        res.status(500).json({
+            message: "Unable to fetch tasks"
+        });
     }
-})
+});
 
 app.post("/newtsk",async (req,res)=>{
   try{
@@ -116,6 +140,7 @@ app.post("/newtsk",async (req,res)=>{
       dueDate : req.body.dueDate
     })
     const savedtsk = await newtsk.save();
+    await clearTaskCache();
     res.status(201).json(savedtsk);
   }
   catch(err)
@@ -142,6 +167,8 @@ app.put("/updatetask/:id",async(req,res)=>{
     if(!updtsk){
       return res.status(404).json({message:"task not found"});
     }
+    await clearTaskCache();
+
     res.json({
       message:"Task updated",
       task : updtsk
@@ -153,7 +180,6 @@ app.put("/updatetask/:id",async(req,res)=>{
     res.status(400).json({message:"not found"})
   }
 })
-
 app.delete("/deletetask/:id",async(req,res)=>{
   try{
     const deltsk = await Task.findByIdAndDelete(req.params.id);
@@ -161,6 +187,9 @@ app.delete("/deletetask/:id",async(req,res)=>{
     if(!deltsk){
       return res.status(404).json({message:"task not found"});
     }
+
+     await clearTaskCache();
+
     res.json({message:"task deleted successfully"});
   }
 
@@ -170,7 +199,6 @@ app.delete("/deletetask/:id",async(req,res)=>{
   }
 
 })
-
 app.patch("/updatetask/:id",async(req,res)=>{
   try{
     const updtsk = await Task.findByIdAndUpdate(
@@ -186,6 +214,9 @@ app.patch("/updatetask/:id",async(req,res)=>{
     if(!updtsk){
       return res.status(404).json({message:"task not found"});
     }
+
+     await clearTaskCache();
+
     res.json({
       message:"Task updated",
       task : updtsk
@@ -197,7 +228,22 @@ app.patch("/updatetask/:id",async(req,res)=>{
     res.status(400).json({message:"not found"})
   }
 })
+const startServer = async () => {
+    try {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("MongoDB Connected Successfully");
+        await connectRedis();
+        console.log("Redis Connected Successfully");
+        app.listen(process.env.PORT || 3500, () => {
+            console.log("Server running on port 3500");
+        });
 
-app.listen(process.env.PORT || 3500,()=>{
-  console.log("server is running on port 3500")
-})
+    } catch (err) {
+
+        console.error("Server Startup Error:", err);
+
+        process.exit(1);
+    }
+};
+
+startServer();

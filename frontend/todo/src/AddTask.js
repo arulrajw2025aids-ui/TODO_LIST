@@ -23,7 +23,7 @@ const AddTask = ({ addtask }) => {
         setdueDate("");
     }
     return (
-        <div>
+        <div>  
             <h2>Add Tasks</h2>
             <form onSubmit={handlesubmit} className='addstu'>
                 <input type="text" placeholder="Enter Task Title" value={title} onChange={(e) => settitle(e.target.value)} required/>

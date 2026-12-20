@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:3500").replace(/\/$/, "");
 
 function Register()
 {
@@ -15,7 +16,7 @@ function Register()
         try
         {
             const response = await axios.post(
-                "http://localhost:3500/register",
+                `${API_URL}/register`,
                 {
                     name,
                     email,
@@ -43,7 +44,7 @@ function Register()
 
             <form onSubmit={handleRegister} className="abc">
 
-                <h2>Student Registration</h2>
+                <h2>Registration</h2>
 
                 <input
                     type="text"
