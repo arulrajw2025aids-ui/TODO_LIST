@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 require("dotenv").config();
 const Task = require("./Models/Task");
 const User = require("./Models/User");
+<<<<<<< HEAD
 const { redisClient, connectRedis } = require("./config/redis");
 const app = express();
 app.use(cors({
@@ -17,6 +18,14 @@ const clearTaskCache = async () => {
         console.log("Redis Cache Cleared");
     }
 };
+=======
+const bcrypt = require("bcryptjs");
+const { redisClient, connectRedis } = require("./config/redis");
+const app = express()
+app.use(cors());
+app.use(express.json());
+mongoose.connect(process.env.MONGO_URI).then(() =>console.log("Database connection ")).catch((err)=>console.log("Database error",err));
+>>>>>>> 804e5c37ea41b02d7ee86215873bb2e7638033ec
 app.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
