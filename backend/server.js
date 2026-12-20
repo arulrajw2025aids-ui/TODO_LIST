@@ -5,27 +5,20 @@ const bcrypt = require("bcryptjs");
 require("dotenv").config();
 const Task = require("./Models/Task");
 const User = require("./Models/User");
-<<<<<<< HEAD
 const { redisClient, connectRedis } = require("./config/redis");
-const app = express();
+const app = express()
 app.use(cors({
     origin: process.env.FRONTEND_URL || "http://localhost:3000"
 }));
 app.use(express.json());
+
 const clearTaskCache = async () => {
     if (redisClient.isReady) {
         await redisClient.del("tasks");
         console.log("Redis Cache Cleared");
     }
 };
-=======
-const bcrypt = require("bcryptjs");
-const { redisClient, connectRedis } = require("./config/redis");
-const app = express()
-app.use(cors());
-app.use(express.json());
-mongoose.connect(process.env.MONGO_URI).then(() =>console.log("Database connection ")).catch((err)=>console.log("Database error",err));
->>>>>>> 804e5c37ea41b02d7ee86215873bb2e7638033ec
+
 app.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -241,18 +234,22 @@ const startServer = async () => {
     try {
         await mongoose.connect(process.env.MONGO_URI);
         console.log("MongoDB Connected Successfully");
-        await connectRedis();
-        console.log("Redis Connected Successfully");
-        app.listen(process.env.PORT || 3500, () => {
-            console.log("Server running on port 3500");
-        });
-
     } catch (err) {
-
-        console.error("Server Startup Error:", err);
-
+        console.error("MongoDB connection failed:", err);
         process.exit(1);
     }
+
+    try {
+        await connectRedis();
+        console.log("Redis Connected Successfully");
+    } catch (err) {
+        console.warn("Redis unavailable; continuing without cache:", err.message);
+    }
+
+    const port = process.env.PORT || 3500;
+    app.listen(port, () => {
+        console.log(`Server running on port ${port}`);
+    });
 };
 
 startServer();
