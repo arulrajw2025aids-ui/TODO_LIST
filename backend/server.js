@@ -7,8 +7,9 @@ const Task = require("./Models/Task");
 const User = require("./Models/User");
 const { redisClient, connectRedis } = require("./config/redis");
 const app = express()
+const allowedOrigin = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000"
+    origin: allowedOrigin
 }));
 app.use(express.json());
 
