@@ -13,6 +13,10 @@ app.use(cors({
 }));
 app.use(express.json());
 
+app.get("/", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 const clearTaskCache = async () => {
     if (redisClient.isReady) {
         await redisClient.del("tasks");
